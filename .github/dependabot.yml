@@ -1,0 +1,122 @@
+# Dependency update policy.
+#
+# Groups mirror the real coupling in this tree, because several packages pin
+# each other at exact versions and cannot move independently:
+#
+#   - @cloudflare/vitest-pool-workers pins `wrangler`, `miniflare` and `zod`
+#     exactly, and @opennextjs/cloudflare peers `wrangler`. Splitting the
+#     Cloudflare toolchain across PRs produces combinations that cannot resolve.
+#   - better-auth declares a `zod` floor. Bumping one without the other ships
+#     two zod copies in the Worker bundle.
+#   - next and eslint-config-next are released in lockstep.
+#
+# Without this file, updates ran from repository defaults and arrived as one
+# grouped PR mixing security patches with major bumps — see PR #284, which could
+# never have gone green because @cloudflare/vitest-pool-workers peers
+# `vitest: ^4.1.0` and the group contained vitest 5.x.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+      prefix-development: chore(deps-dev)
+    # Security updates, grouped along the same coupling boundaries so an
+    # advisory fix is never blocked behind an unrelated feature bump.
+    groups:
+      security-cloudflare-toolchain:
+        applies-to: security-updates
+        patterns:
+          - wrangler
+          - miniflare
+          - workerd
+          - "@cloudflare/*"
+          - "@opennextjs/*"
+      security-auth:
+        applies-to: security-updates
+        patterns:
+          - better-auth
+          - "@better-auth/*"
+          - zod
+      security-next:
+        applies-to: security-updates
+        patterns:
+          - next
+          - eslint-config-next
+      security-test:
+        applies-to: security-updates
+        patterns:
+          - vitest
+          - "@vitest/*"
+          - vite
+      security-remaining:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      # Routine version updates, same boundaries.
+      cloudflare-toolchain:
+        applies-to: version-updates
+        patterns:
+          - wrangler
+          - miniflare
+          - workerd
+          - "@cloudflare/*"
+          - "@opennextjs/*"
+      auth:
+        applies-to: version-updates
+        patterns:
+          - better-auth
+          - "@better-auth/*"
+          - zod
+      next:
+        applies-to: version-updates
+        patterns:
+          - next
+          - eslint-config-next
+      test:
+        applies-to: version-updates
+        patterns:
+          - vitest
+          - "@vitest/*"
+          - vite
+      # Everything else, patch and minor only. Majors arrive as individual PRs
+      # so each can be assessed on its own.
+      remaining-minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # @cloudflare/vitest-pool-workers peers `vitest: ^4.1.0`, so the 5.x line
+      # is not installable here. Revisit when pool-workers widens that peer.
+      - dependency-name: vitest
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "@vitest/*"
+        update-types:
+          - version-update:semver-major
+      # Transitive only, pinned by @opennextjs/aws at ^10.5.0 while the advisory
+      # fix is 11.0.1. Not overridable — it minifies the server bundle. Tracked
+      # as accepted residual risk; revisit on OpenNext bumps.
+      - dependency-name: "@node-minify/terser"
+
+  # Nothing currently updates the workflow actions: ci.yml, deploy.yml and
+  # release.yml all pin by mutable major tag (actions/checkout@v4 and friends).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      github-actions:
+        patterns:
+          - "*"
