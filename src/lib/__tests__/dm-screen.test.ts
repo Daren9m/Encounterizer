@@ -533,6 +533,41 @@ describe('DM screen', () => {
     expect(syncDmPartySnapshot(removedPartyItem, null).partySnapshot).toBeUndefined();
   });
 
+  it('escapes backslashes before pipes so a note cannot break out of its table cell', () => {
+    const document = screen([{
+      id: 'party-section', title: 'Party', collapsed: false, children: [],
+      items: [{
+        id: 'party-overview', kind: 'party', title: 'Party overview',
+        collapsed: false, layout: layout({ width: 'wide' }),
+      }],
+    }]);
+    const snapshotted = syncDmPartySnapshot(document, {
+      id: 'party-escaping',
+      name: 'Backslash Brigade',
+      memberCount: 1,
+      levelRange: { min: 1, max: 1 },
+      members: [{
+        id: 'member-esc', name: 'Esc', playerName: 'Dana',
+        classLabel: 'Rogue', level: 1, armorClass: 12,
+        initiativeBonus: 2, passivePerception: 11,
+        // A trailing backslash immediately before the cell delimiter: with naive
+        // escaping this became `a\\|b`, an escaped backslash plus a live pipe.
+        notes: 'a\\|b',
+      }],
+    });
+
+    const markdown = dmScreenToMarkdown(snapshotted, new Map(), new Map(), EMPTY_BATTLE);
+    const row = markdown.split('\n').find((line) => line.includes('| Esc |'));
+    expect(row).toBeDefined();
+    // Backslash escaped first, then the pipe: `a\|b` -> `a\\\|b`.
+    expect(row).toContain('a\\\\\\|b');
+
+    // Neutralise escaped sequences, then the remaining pipes are the real cell
+    // delimiters: the row must still declare exactly the 6 header columns.
+    const delimiters = row!.replace(/\\\\/g, '').replace(/\\\|/g, '');
+    expect(delimiters.split('|').length - 2).toBe(6);
+  });
+
   it('migrates nested v1 content exactly and repairs blank or duplicate IDs', () => {
     const legacy = {
       version: 1,

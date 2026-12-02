@@ -60,7 +60,11 @@ const NON_SRD_NAME_PATTERN = /Bigby|Tasha|Mordenkainen|Otiluke|Melf|Evard|Otto|R
 const CASTING_TIME_PATTERN = /^(Action|Bonus Action|Reaction|\d+ (Minute|Minutes|Hour|Hours))$/;
 const DURATION_PATTERN = /^(Instantaneous|Special|Permanent|Until dispelled( or triggered)?|(Up to )?\d+ (round|rounds|minute|minutes|hour|hours|day|days))( or .+)?$/;
 const RANGE_PATTERN = /^(Touch|Self|Sight|Unlimited|Special|\d+ ft|\d+ miles?)$/;
-const COMPONENTS_PATTERN = /^(V|S|M \(.+\))(, (V|S|M \(.+\)))*$/;
+// `[^()]` rather than `.` inside the repeated group: a greedy `.+` could swallow
+// the `), M (` separator, making the partition ambiguous and the match
+// exponential on failure (`'V, ' + 'a), M ('.repeat(n)`). Material text in the
+// SRD corpus never contains parentheses, so this is equivalent on real input.
+const COMPONENTS_PATTERN = /^(V|S|M \([^()]*\))(, (V|S|M \([^()]*\)))*$/;
 const SAVE_PATTERN = /^(STR|DEX|CON|INT|WIS|CHA)( or (STR|DEX|CON|INT|WIS|CHA))*$/;
 
 interface Band {
