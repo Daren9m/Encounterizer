@@ -74,7 +74,7 @@
   "dependencies": {
     "better-auth": "1.6.25",
     "lucide-react": "^1.24.0",
-    "next": "^16.3.0",
+    "next": "~16.4.6",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "zod": "4.4.3"
@@ -89,7 +89,7 @@
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.27",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.2.12",
+    "eslint-config-next": "^16.4.6",
     "fake-indexeddb": "^6.2.5",
     "postcss": "^8.5.26",
     "subset-font": "^2.5.0",
