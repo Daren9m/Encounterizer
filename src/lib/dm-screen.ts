@@ -730,7 +730,12 @@ export function syncDmPartySnapshot(
 
 function markdownCell(value: string | number | undefined): string {
   if (value === undefined || value === '') return '—';
-  return String(value).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+  // Escape backslashes before pipes: otherwise `a\|b` becomes `a\\|b`, where the
+  // `\\` is an escaped backslash and the pipe is live again, splitting the cell.
+  return String(value)
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, '<br>');
 }
 
 function partyMarkdown(summary: DmPartySummary | undefined): string[] {
