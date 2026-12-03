@@ -105,6 +105,45 @@ updates:
       # fix is 11.0.1. Not overridable — it minifies the server bundle. Tracked
       # as accepted residual risk; revisit on OpenNext bumps.
       - dependency-name: "@node-minify/terser"
+      # --- OpenNext / Next.js ceiling hold (issue #303) ---
+      #
+      # Remove these three entries when #303 closes. They are not a judgement
+      # about these packages; they exist only while the adapter cannot serve a
+      # current Next.
+      #
+      # next 16.4.5+ makes the /api/auth/[...all] catch-all 404 under OpenNext on
+      # Workers, and 1.20.11 is the last @opennextjs/cloudflare release whose peer
+      # range admits a 16.3.x next. The first run of this file opened four PRs
+      # proposing exactly that upgrade (#308, #309, #313, #314) -- #309 being the
+      # superseded commit ffe9a1f a second time.
+      #
+      # next and eslint-config-next are declared `~16.3.8`, so blocking minor and
+      # major still lets a 16.3.x patch through. @opennextjs/cloudflare is declared
+      # `~1.20.11`, where every in-range release past .11 is itself the break, so
+      # for that one there is nothing narrower than the whole package to ignore.
+      #
+      # This reaches the version-update stream ONLY: in the options reference the
+      # `ignore` key carries no security-updates marker. So the two security PRs
+      # (#313, #314) are expected to persist, and there is no documented way to
+      # stop a security PR per dependency without dismissing its alert, which
+      # would hide it. What makes the hold safe is CI, verified on all four:
+      #
+      #   next 16.4.6 (#309) / 16.5.0 (#313) -- `npm test` passes all 987, then
+      #     `cf:test` fails 6 of 18 inside workerd with "Unexpected
+      #     loadManifest(/.next/server/preview-props.json) call!". The workerd
+      #     suite is the only gate that catches this; the plain suite is clean.
+      #
+      #   @opennextjs/cloudflare 1.20.19 (#308, #314) -- `npm ci` fails ERESOLVE on
+      #     peer next@">=15.5.29 <16 || >=16.4.5".
+      - dependency-name: next
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-major
+      - dependency-name: eslint-config-next
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-major
+      - dependency-name: "@opennextjs/cloudflare"
 
   # Nothing currently updates the workflow actions: ci.yml, deploy.yml and
   # release.yml all pin by mutable major tag (actions/checkout@v4 and friends).
