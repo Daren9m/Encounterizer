@@ -144,6 +144,36 @@ updates:
           - version-update:semver-minor
           - version-update:semver-major
       - dependency-name: "@opennextjs/cloudflare"
+      # --- ESLint 10 hold (issue #324) ---
+      #
+      # A hold like the #303 block above, not policy -- but on a DIFFERENT upstream
+      # gate, so do not remove it when #303 closes.
+      #
+      # eslint 10.16.0 (#323) fails `lint` outright with `TypeError:
+      # scopeManager.addGlobals is not a function`. addGlobals is a new ESLint 10 API
+      # that the parser-supplied scope manager must implement, and ESLint calls it on
+      # every file it finalizes, so this is a total lint outage rather than a rule
+      # regression: next.config.js and eslint.config.mjs fail too, because
+      # eslint-config-next/core-web-vitals applies the TypeScript parser project-wide.
+      #
+      # typescript-eslint is transitive through eslint-config-next, which is why this
+      # looks like the TypeScript 7 chain below -- and is not. typescript-eslint
+      # 8.74.0 is the NEWEST release there is, and eslint-config-next 16.5.0, the
+      # version #303 would unblock, still declares `typescript-eslint: ^8.56.0`,
+      # resolving to that same 8.74.0. So #303 is not the gate; an upstream
+      # typescript-eslint release is.
+      #
+      # Its declared peer `eslint: ^8.57.0 || ^9.0.0 || ^10.0.0` advertises ESLint 10
+      # support it does not have, which is why `npm ci` succeeds and only `lint`
+      # catches this.
+      #
+      # Major only, unlike the typescript entry below: eslint is declared `^9.39.5`
+      # and nothing caps it inside the 9 line -- eslint-config-next peers
+      # `eslint: >=9.0.0` with no upper bound -- so 9.x minors and patches should keep
+      # arriving. Remove in the same change that takes eslint ^10.
+      - dependency-name: eslint
+        update-types:
+          - version-update:semver-major
       # --- Standing policy, not a hold (issue #321) ---
       #
       # Unlike the #303 block above, nothing upstream makes these obsolete on its
