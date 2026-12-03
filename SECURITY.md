@@ -27,17 +27,47 @@ developed and released before public disclosure.
 
 ## Scope
 
+Encounterizer runs as a Cloudflare Worker backed by a D1 database, and supports
+user accounts, campaigns, and shared campaign membership. Earlier releases were
+a purely static client-side build; reports against either surface are welcome.
+
 Security reports may include, but are not limited to:
+
+**Accounts and sessions**
+
+- authentication bypass, account takeover, or signing in as another user;
+- session fixation, session lifetime or revocation flaws, including sessions
+  that outlive password reset or the absolute session cap;
+- weaknesses in email verification, password reset, or account deletion and
+  export flows;
+- gaps in abuse controls such as rate limiting or bot verification.
+
+**Authorization and tenancy**
+
+- reading or modifying another user's campaign, party, or account data;
+- privilege escalation within a campaign, such as acquiring a role you were not
+  granted, or bypassing the campaign-owner invariant;
+- invitation flaws, including reuse, forgery, or acceptance by an unintended
+  recipient;
+- any cross-tenant leak through the `/api/v1/*` or `/api/auth/*` surfaces, or
+  through D1 data isolation.
+
+**Client and content**
 
 - cross-site scripting or unsafe rendering of imported content;
 - malicious monster, spell, map, or encounter import files;
 - exposure of browser-local data outside the user's device;
-- dependency or build-pipeline vulnerabilities that affect the deployed site;
-- flaws that allow generated links or exported files to execute unintended code.
+- flaws that allow generated links or exported files to execute unintended code;
+- cross-site request forgery, or weaknesses in origin and trusted-host checks.
 
-Encounterizer is a static, client-side application with no user accounts,
-database, or application server. Rules accuracy, balance concerns, and ordinary
-functional bugs should be reported through [GitHub Issues](https://github.com/Daren9m/Encounterizer/issues).
+**Supply chain and delivery**
+
+- dependency or build-pipeline vulnerabilities that affect the deployed site;
+- exposure of secrets, environment bindings, or deployment credentials.
+
+Rules accuracy, balance concerns, and ordinary functional bugs are not security
+issues — please report those through
+[GitHub Issues](https://github.com/Daren9m/Encounterizer/issues).
 
 ## Safe Harbor
 
