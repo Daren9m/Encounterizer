@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.2](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.1...v1.4.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** hold next at ~16.3.8, the newest version OpenNext can serve ([ab468f8](https://github.com/Gelatinous-Code/Encounterizer/commit/ab468f8555aea2cba76a32b44208ea674e101341)), closes [#289](https://github.com/Gelatinous-Code/Encounterizer/issues/289)
+* **deps:** override the vulnerable ws, sharp and undici leaf pins ([776f570](https://github.com/Gelatinous-Code/Encounterizer/commit/776f570a5a6f82c7b5d96dc702843469553d671a))
+* **deps:** raise the toolchain floors and re-pin allowScripts ([f58274a](https://github.com/Gelatinous-Code/Encounterizer/commit/f58274af0f9720c848aff3ae5a2853862b70c7da)), closes [#290](https://github.com/Gelatinous-Code/Encounterizer/issues/290)
+* **deps:** update better-auth to 1.7.29 and zod to 4.6.7 ([acd42b3](https://github.com/Gelatinous-Code/Encounterizer/commit/acd42b3104abd66eced0f8e88f68076832e8fbd2))
+* **deps:** update vitest-pool-workers to 0.23.0 and migrate its assets config ([a933a59](https://github.com/Gelatinous-Code/Encounterizer/commit/a933a59ab603d5f52807fbe4637d79634398f7db))
+* **security:** resolve the three open CodeQL findings ([21dbd30](https://github.com/Gelatinous-Code/Encounterizer/commit/21dbd309b7d5e8295c733b964dab6f3a7911341f)), closes [#294](https://github.com/Gelatinous-Code/Encounterizer/issues/294)
+
 ## [1.4.1](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.0...v1.4.1) (2026-10-22)
 
 
