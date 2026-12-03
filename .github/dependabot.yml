@@ -144,6 +144,44 @@ updates:
           - version-update:semver-minor
           - version-update:semver-major
       - dependency-name: "@opennextjs/cloudflare"
+      # --- Standing policy, not a hold (issue #321) ---
+      #
+      # Unlike the #303 block above, nothing upstream makes these obsolete on its
+      # own. They encode decisions, so they come out only in the change that
+      # makes the decision differently.
+      #
+      # typescript majors. TS 7.0 is double-blocked: typescript-eslint 8.74.0
+      # peers `typescript: ">=4.8.4 <6.1.0"` and hard-errors on load, so `lint`
+      # dies before linting anything (upstream support for >=7.1 is tracked at
+      # typescript-eslint#10940); and the typescript-eslint we resolve is
+      # transitive through eslint-config-next, itself held at ~16.3.8 by #303. So
+      # TS 7 needs both to clear. #310 kept proposing it and, after #320, presents
+      # as mergeable -- `mergeStateStatus: CLEAN` means only "no conflicts" with
+      # no branch protection on main -- while failing `verify` at 32s.
+      #
+      # Minor AND major, not just major: that peer ceiling sits at a *minor*
+      # boundary, so typescript 6.1.0 would break `lint` just as surely as 7.0
+      # while not being a major at all. That leaves only 6.0.x patches, which is
+      # exactly what the `~6.0.3` pin in package.json already permits -- the two
+      # express one decision and should move together.
+      #
+      # Safe to hold now precisely because #320 already took 5.9 -> 6.0.3; this
+      # same entry one commit earlier would have hidden that step.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-major
+      # @types/node majors. These must track the runtime, not the registry:
+      # engines.node is "24.x", ci.yml and both deploy.yml jobs pin
+      # node-version: 24, and there is no .nvmrc. Types for a newer Node would
+      # typecheck against APIs the runtime does not have, silently, because
+      # nothing here uses them yet -- #317 proposed 26.6.11 and *passed CI*, which
+      # is why this needs to be policy rather than a reviewer noticing. There is
+      # also nothing to gain: ^24.x already resolves to the newest 24 release.
+      # Lift this in the same change that raises engines.node, not separately.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
 
   # Nothing currently updates the workflow actions: ci.yml, deploy.yml and
   # release.yml all pin by mutable major tag (actions/checkout@v4 and friends).
