@@ -1,66 +1,15 @@
-import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-const testEnv = env as unknown as { APP: Fetcher; DB: D1Database };
-const app = testEnv.APP;
-const origin = 'https://encounterizer.test';
-const password = 'correct horse battery staple';
-
-type TestUser = { email: string; cookie: string; id: string };
-
-async function request(path: string, init: RequestInit = {}): Promise<Response> {
-  return app.fetch(new Request(`${origin}${path}`, init));
-}
-
-async function mutation(
-  path: string,
-  method: string,
-  body: unknown,
-  cookie?: string,
-  extraHeaders: HeadersInit = {},
-): Promise<Response> {
-  return request(path, {
-    method,
-    headers: {
-      'content-type': 'application/json',
-      origin,
-      'sec-fetch-site': 'same-origin',
-      ...(cookie ? { cookie } : {}),
-      ...extraHeaders,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-}
-
-function cookieFrom(response: Response): string {
-  const values = response.headers.getSetCookie();
-  const value = values.find((candidate) => candidate.includes('session_token='));
-  if (!value) throw new Error(`Expected a session cookie, received ${values.length} Set-Cookie values`);
-  return value.split(';', 1)[0];
-}
-
-async function createUser(name: string, email: string): Promise<TestUser> {
-  const signup = await mutation('/api/auth/sign-up/email', 'POST', {
-    name,
-    email,
-    password,
-  }, undefined, { 'x-turnstile-token': 'XXXX.DUMMY.TOKEN.XXXX' });
-  expect(signup.status).toBe(200);
-
-  const signIn = await mutation('/api/auth/sign-in/email', 'POST', {
-    email,
-    password,
-    callbackURL: '/campaigns',
-    rememberMe: true,
-  });
-  expect(signIn.status).toBe(200);
-  const cookie = cookieFrom(signIn);
-  const user = await testEnv.DB.prepare('SELECT id FROM user WHERE email = ?1')
-    .bind(email)
-    .first<{ id: string }>();
-  if (!user) throw new Error('Expected created user');
-  return { email, cookie, id: user.id };
-}
+import {
+  cookieFrom,
+  createUser,
+  db,
+  mutation,
+  password,
+  request,
+  turnstileToken,
+  type TestUser,
+} from './auth-requests';
 
 describe.sequential('CF-2 identity, tenancy, and authorization', () => {
   let owner: TestUser;
@@ -136,25 +85,25 @@ describe.sequential('CF-2 identity, tenancy, and authorization', () => {
     const created = await mutation('/api/v1/campaigns', 'POST', { name: 'Invariant test' }, owner.cookie);
     const isolatedCampaignId = (await created.json<{ campaign: { id: string } }>()).campaign.id;
     const now = Date.now();
-    await testEnv.DB.prepare(
+    await db.prepare(
       `INSERT INTO campaignMembership
          (id, campaignId, userId, role, createdAt, updatedAt)
        VALUES (?1, ?2, ?3, 'owner', ?4, ?4)`,
     ).bind(crypto.randomUUID(), isolatedCampaignId, outsider.id, now).run();
 
     const results = await Promise.allSettled([
-      testEnv.DB.prepare(
+      db.prepare(
         `UPDATE campaignMembership SET role = 'dm', updatedAt = ?1
           WHERE campaignId = ?2 AND userId = ?3`,
       ).bind(now + 1, isolatedCampaignId, owner.id).run(),
-      testEnv.DB.prepare(
+      db.prepare(
         `UPDATE campaignMembership SET role = 'dm', updatedAt = ?1
           WHERE campaignId = ?2 AND userId = ?3`,
       ).bind(now + 1, isolatedCampaignId, outsider.id).run(),
     ]);
 
     expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
-    const ownerCount = await testEnv.DB.prepare(
+    const ownerCount = await db.prepare(
       `SELECT count(*) AS count FROM campaignMembership
         WHERE campaignId = ?1 AND role = 'owner'`,
     ).bind(isolatedCampaignId).first<{ count: number }>();
@@ -162,7 +111,7 @@ describe.sequential('CF-2 identity, tenancy, and authorization', () => {
   });
 
   it('supports hashed, email-bound, idempotent invitation acceptance', async () => {
-    await testEnv.DB.prepare('UPDATE user SET emailVerified = 1 WHERE id = ?1')
+    await db.prepare('UPDATE user SET emailVerified = 1 WHERE id = ?1')
       .bind(outsider.id)
       .run();
     const invited = await mutation(
@@ -178,7 +127,7 @@ describe.sequential('CF-2 identity, tenancy, and authorization', () => {
     const token = invitationBody.invitation.acceptanceUrl.split('/').at(-1);
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
 
-    const stored = await testEnv.DB.prepare(
+    const stored = await db.prepare(
       'SELECT tokenHash FROM campaignInvitation WHERE campaignId = ?1 AND email = ?2',
     ).bind(campaignId, outsider.email).first<{ tokenHash: string }>();
     expect(stored?.tokenHash).not.toBe(token);
@@ -189,12 +138,12 @@ describe.sequential('CF-2 identity, tenancy, and authorization', () => {
       'POST',
       {},
       outsider.cookie,
-      { 'x-turnstile-token': 'XXXX.DUMMY.TOKEN.XXXX' },
+      { 'x-turnstile-token': turnstileToken },
     );
     expect((await accept()).status).toBe(200);
     expect((await accept()).status).toBe(200);
 
-    const membership = await testEnv.DB.prepare(
+    const membership = await db.prepare(
       'SELECT role FROM campaignMembership WHERE campaignId = ?1 AND userId = ?2',
     ).bind(campaignId, outsider.id).first<{ role: string }>();
     expect(membership?.role).toBe('dm');
