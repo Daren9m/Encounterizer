@@ -7,15 +7,9 @@
 
 * **deps:** hold next at ~16.3.8, the newest version OpenNext can serve ([ab468f8](https://github.com/Gelatinous-Code/Encounterizer/commit/ab468f8555aea2cba76a32b44208ea674e101341)), closes [#289](https://github.com/Gelatinous-Code/Encounterizer/issues/289)
 * **deps:** override the vulnerable ws, sharp and undici leaf pins ([776f570](https://github.com/Gelatinous-Code/Encounterizer/commit/776f570a5a6f82c7b5d96dc702843469553d671a))
-* **deps:** raise next floor to ~16.4.6 and refresh the lockfile ([ffe9a1f](https://github.com/Gelatinous-Code/Encounterizer/commit/ffe9a1fbf5956587d48f3565f4f6c274fbd1f0a0)), closes [#289](https://github.com/Gelatinous-Code/Encounterizer/issues/289)
-* **deps:** raise the toolchain floors and re-pin allowScripts ([44723d2](https://github.com/Gelatinous-Code/Encounterizer/commit/44723d2ce48136f387f73961cfb455879d561d66))
 * **deps:** raise the toolchain floors and re-pin allowScripts ([f58274a](https://github.com/Gelatinous-Code/Encounterizer/commit/f58274af0f9720c848aff3ae5a2853862b70c7da)), closes [#290](https://github.com/Gelatinous-Code/Encounterizer/issues/290)
-* **deps:** refresh the lockfile and hold next at ~16.3.8 ([74658ee](https://github.com/Gelatinous-Code/Encounterizer/commit/74658eebc85883982d29bfcbb66d5341013f9c69))
-* **deps:** update better-auth to 1.7.29 and zod to 4.6.7 ([50ebc03](https://github.com/Gelatinous-Code/Encounterizer/commit/50ebc034fcd6359467ba3be9aca21a59e8dbfe3c))
 * **deps:** update better-auth to 1.7.29 and zod to 4.6.7 ([acd42b3](https://github.com/Gelatinous-Code/Encounterizer/commit/acd42b3104abd66eced0f8e88f68076832e8fbd2))
-* **deps:** update vitest-pool-workers and override the vulnerable leaf pins ([9b87beb](https://github.com/Gelatinous-Code/Encounterizer/commit/9b87beb2c4e504e78f988f61f5c451afa6b4ee8b))
 * **deps:** update vitest-pool-workers to 0.23.0 and migrate its assets config ([a933a59](https://github.com/Gelatinous-Code/Encounterizer/commit/a933a59ab603d5f52807fbe4637d79634398f7db))
-* **security:** resolve the three open CodeQL findings ([b41d1dd](https://github.com/Gelatinous-Code/Encounterizer/commit/b41d1dda4d1a6661077dcdd5695b0ab9505a8ddc))
 * **security:** resolve the three open CodeQL findings ([21dbd30](https://github.com/Gelatinous-Code/Encounterizer/commit/21dbd309b7d5e8295c733b964dab6f3a7911341f)), closes [#294](https://github.com/Gelatinous-Code/Encounterizer/issues/294)
 
 ## [1.4.1](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.0...v1.4.1) (2026-10-22)
