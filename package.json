@@ -98,7 +98,7 @@
     "fake-indexeddb": "^6.2.5",
     "postcss": "^8.5.26",
     "subset-font": "^2.5.0",
-    "tailwindcss": "^3.4.0",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.1",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12",
