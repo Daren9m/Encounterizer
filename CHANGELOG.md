@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.4](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.3...v1.4.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** align Next.js with OpenNext peer requirements ([9252b4b](https://github.com/Gelatinous-Code/Encounterizer/commit/9252b4b5aaeacf47bbac8377a9bee70519bf2bfe))
+
 ## [1.4.3](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.2...v1.4.3) (2026-12-03)
 
 
