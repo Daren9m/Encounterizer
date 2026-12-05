@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.2...v1.4.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** override terser to ^5.51.4 ([c7580db](https://github.com/Gelatinous-Code/Encounterizer/commit/c7580db2a343def46e9852b13182bbe6e220e111)), closes [#326](https://github.com/Gelatinous-Code/Encounterizer/issues/326)
+
 ## [1.4.2](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.1...v1.4.2) (2026-12-03)
 
 
